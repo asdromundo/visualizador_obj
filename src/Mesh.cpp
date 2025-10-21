@@ -55,7 +55,7 @@ bool Mesh::setupFromOBJ(const std::string &path)
         return false;
 
     std::vector<float> vertices; // v x y z
-    std::vector<unsigned int> indices;
+    std::vector<int> indices;
 
     std::string line;
     while (std::getline(ifs, line))
@@ -67,11 +67,19 @@ bool Mesh::setupFromOBJ(const std::string &path)
         iss >> tag;
         if (tag == "v")
         {
-            float x, y, z;
-            iss >> x >> y >> z;
-            vertices.push_back(x);
-            vertices.push_back(y);
-            vertices.push_back(z);
+            try
+            {
+                float x, y, z;
+                iss >> x >> y >> z;
+                vertices.push_back(x);
+                vertices.push_back(y);
+                vertices.push_back(z);
+            }
+            catch (const std::exception &e)
+            {
+                // Skip invalid vertex
+                continue;
+            }
         }
         else if (tag == "f")
         {
@@ -80,27 +88,35 @@ bool Mesh::setupFromOBJ(const std::string &path)
             std::string vstr;
             while (iss >> vstr)
             {
-                std::istringstream viss(vstr);
-                int vi = 0;
-                if (vstr.find('/') != std::string::npos)
+                try
                 {
-                    // parse number before first '/'
-                    std::string num;
-                    for (char ch : vstr)
+                    std::istringstream viss(vstr);
+                    int vi = 0;
+                    if (vstr.find('/') != std::string::npos)
                     {
-                        if (ch == '/')
-                            break;
-                        num.push_back(ch);
+                        // parse number before first '/'
+                        std::string num;
+                        for (char ch : vstr)
+                        {
+                            if (ch == '/')
+                                break;
+                            num.push_back(ch);
+                        }
+                        vi = std::stoi(num);
                     }
-                    vi = std::stoi(num);
+                    else
+                    {
+                        vi = std::stoi(vstr);
+                    }
+                    if (vi < 0)
+                        vi = (int)vertices.size() / 3 + vi + 1;
+                    face.push_back(vi - 1); // OBJ is 1-based
                 }
-                else
+                catch (const std::exception &e)
                 {
-                    vi = std::stoi(vstr);
+                    // Skip invalid face vertex
+                    continue;
                 }
-                if (vi < 0)
-                    vi = (int)vertices.size() / 3 + vi + 1;
-                face.push_back(vi - 1); // OBJ is 1-based
             }
             if (face.size() >= 3)
             {
@@ -123,6 +139,8 @@ bool Mesh::setupFromOBJ(const std::string &path)
     posFlat.reserve(indices.size() * 3);
     for (auto idx : indices)
     {
+        if (idx < 0 || idx >= (int)(vertices.size() / 3))
+            continue; // Skip invalid index
         posFlat.push_back(vertices[3 * idx + 0]);
         posFlat.push_back(vertices[3 * idx + 1]);
         posFlat.push_back(vertices[3 * idx + 2]);

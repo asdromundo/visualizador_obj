@@ -11,7 +11,7 @@ namespace fs = std::filesystem;
 
 int main()
 {
-    Window window(1080, 1080, "OpenGL Triangle");
+    Window window(1080, 1080, "Visualizador de OBJ");
 
     Renderer renderer;
     if (!renderer.init())
