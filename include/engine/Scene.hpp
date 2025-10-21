@@ -10,10 +10,11 @@ class Scene
 public:
     Scene(Shader *s) : shader(s) {}
 
-    void addMesh(const float *vertices, const float *colors, size_t vertexCount)
+    void addMesh(const float *vertices, const float *colors, size_t vertexCount, GLenum drawMode = GL_TRIANGLES)
     {
         auto m = std::make_unique<Mesh>();
         m->setup(vertices, colors, vertexCount);
+        m->setDrawMode(drawMode);
         meshes.push_back(std::move(m));
     }
 

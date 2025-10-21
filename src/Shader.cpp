@@ -70,3 +70,21 @@ void Shader::use() const
     if (m_valid)
         glUseProgram(m_id);
 }
+
+void Shader::setMat4(const std::string &name, const glm::mat4 &mat) const
+{
+    if (!m_valid)
+        return;
+    GLint loc = glGetUniformLocation(m_id, name.c_str());
+    if (loc != -1)
+        glUniformMatrix4fv(loc, 1, GL_FALSE, &mat[0][0]);
+}
+
+void Shader::setVec3(const std::string &name, float x, float y, float z) const
+{
+    if (!m_valid)
+        return;
+    GLint loc = glGetUniformLocation(m_id, name.c_str());
+    if (loc != -1)
+        glUniform3f(loc, x, y, z);
+}

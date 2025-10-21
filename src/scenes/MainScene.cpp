@@ -2,6 +2,8 @@
 #include "scenes/MainScene.hpp"
 #include "engine/Mesh.hpp"
 #include <iostream>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 
 MainScene::MainScene() : Scene(&m_shader)
 {
@@ -13,9 +15,13 @@ MainScene::MainScene() : Scene(&m_shader)
     layout (location = 1) in vec3 aColor;
     out vec3 vertexColor;
 
+    uniform mat4 model;
+    uniform mat4 view;
+    uniform mat4 projection;
+
     void main()
     {
-        gl_Position = vec4(aPos, 1.0);
+        gl_Position = projection * view * model * vec4(aPos, 1.0);
         vertexColor = aColor ;
     }
 )";
@@ -38,143 +44,52 @@ MainScene::MainScene() : Scene(&m_shader)
                   << m_shader.log() << std::endl;
     }
 
-    // 6 vértices (2 triángulos)
+    // Ejes X, Y, Z
     {
         float vertices[] = {
-            -1.0f, 1.0f, 0.0f,
-            -0.7f, 1.0f, 0.0f,
-            -1.0f, 0.7f, 0.0f,
-
-            -1.0f, 0.7f, 0.0f,
-            -0.7f, 1.0f, 0.0f,
-            -0.7f, 0.7f, 0.0f};
-
-        float colors[] = {
-            0.5, 0.5f, 0,
-            0.5, 0.5f, 0,
-            0.5, 0.5f, 0,
-            0.5, 0.5f, 0,
-            0.5, 0.5f, 0,
-            0.5, 0.5f, 0};
-
-        addMesh(vertices, colors, 6);
-    }
-
-    // Triángulo simple
-    {
-        float positions[] = {
-            1.0f, 1.0f, 0.0f,
-            0.5f, 1.0f, 0.0f,
-            1.0f, 0.5f, 0.0f};
-
-        float colors2[] = {
+            -1.0f, 0.0f, 0.0f,
             1.0f, 0.0f, 0.0f,
+            0.0f, -1.0f, 0.0f,
             0.0f, 1.0f, 0.0f,
+            0.0f, 0.0f, -1.0f,
             0.0f, 0.0f, 1.0f};
 
-        addMesh(positions, colors2, 3);
-    }
-
-    // Triangulo central
-    {
-        float vertices[] = {
-            -0.3f, -0.3f, 0.0f,
-            0.3f, -0.3f, 0.0f,
-            0.0f, 0.3f, 0.0f};
-
         float colors[] = {
-            1.0f, 0.0f, 0.0f, // rojo
-            0.0f, 1.0f, 0.0f, // verde
-            0.0f, 0.0f, 1.0f  // azul
-        };
-        addMesh(vertices, colors, 3);
-    }
+            1.0f, 0.0f, 0.0f, // rojo X
+            1.0f, 0.0f, 0.0f,
+            0.0f, 1.0f, 0.0f, // verde Y
+            0.0f, 1.0f, 0.0f,
+            0.0f, 0.0f, 1.0f, // azul Z
+            0.0f, 0.0f, 1.0f};
 
-    // Cuadrado
-    {
-        float vertices[] = {
-            -0.5f, -0.5f, 0.0f,
-            0.5f, -0.5f, 0.0f,
-            0.5f, 0.5f, 0.0f,
-
-            -0.5f, -0.5f, 0.0f,
-            0.5f, 0.5f, 0.0f,
-            -0.5f, 0.5f, 0.0f};
-
-        float colors[] = {
-            0.5, 0, 0,
-            0.5, 0, 0,
-            0.5, 0, 0,
-            0.5, 0, 0,
-            0.5, 0, 0,
-            0.5, 0, 0};
-
-        addMesh(vertices, colors, 6);
-    }
-
-    // Rombo
-    {
-        float vertices[] = {
-            // triángulo 1: top, left, right
-            -0.85f, -0.68f, 0.0f, // top
-            -0.97f, -0.80f, 0.0f, // left
-            -0.73f, -0.80f, 0.0f, // right
-
-            // triángulo 2: bottom, right, left
-            -0.85f, -0.92f, 0.0f, // bottom
-            -0.73f, -0.80f, 0.0f, // right
-            -0.97f, -0.80f, 0.0f  // left
-        };
-
-        float colors[] = {
-            0.8f, 0.5f, 0.5f,
-            0.8f, 0.5f, 0.5f,
-            0.8f, 0.5f, 0.5f,
-            0.8f, 0.5f, 0.5f,
-            0.8f, 0.5f, 0.5f,
-            0.8f, 0.5f, 0.5f};
-        addMesh(vertices, colors, 6);
-    }
-
-    // Pentagono
-    {
-        float vertices[] = {
-            // tri 1 (p0, p1, p2)
-            0.85f, -0.73f, 0.0f,
-            0.964f, -0.813f, 0.0f,
-            0.9205f, -0.9471f, 0.0f,
-
-            // tri 2 (p0, p2, p3)
-            0.85f, -0.73f, 0.0f,
-            0.9205f, -0.9471f, 0.0f,
-            0.7795f, -0.9471f, 0.0f,
-
-            // tri 3 (p0, p3, p4)
-            0.85f, -0.73f, 0.0f,
-            0.7795f, -0.9471f, 0.0f,
-            0.736f, -0.8129f, 0.0f};
-
-        float colors[] = {
-            1.0f, 0.6f, 0.0f, // tri1 v0
-            1.0f, 0.6f, 0.0f, // tri1 v1
-            1.0f, 0.6f, 0.0f, // tri1 v2
-
-            1.0f, 0.6f, 0.0f, // tri2 v0
-            1.0f, 0.6f, 0.0f, // tri2 v1
-            1.0f, 0.6f, 0.0f, // tri2 v2
-
-            1.0f, 0.6f, 0.0f, // tri3 v0
-            1.0f, 0.6f, 0.0f, // tri3 v1
-            1.0f, 0.6f, 0.0f  // tri3 v2
-        };
-
-        addMesh(vertices, colors, 9);
+        addMesh(vertices, colors, 6, GL_LINES);
+        // auto m = std::make_unique<Mesh>();
+        // m->setup(vertices, colors, 6);
+        // m->setDrawMode(GL_LINES);
     }
 }
+
+// Matrices para vista caballera
+glm::mat4 model = glm::rotate(glm::mat4(1.0f), glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)); // rotar -90 en X para que Z sea up
+glm::mat4 view = glm::lookAt(
+    glm::vec3(2.0f, 2.0f, 2.0f), // posición de la cámara
+    glm::vec3(0.0f, 0.0f, 0.0f), // mira al origen
+    glm::vec3(0.0f, 0.0f, -1.0f) // up es Y
+);
+glm::mat4 projection = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, -5.0f, 5.0f); // ortogonal
 
 void MainScene::render(Renderer &renderer)
 {
     renderer.clear();
-    renderer.setClearColor(0.0f, 0.3f, 0.8f, 1.0f);
+    renderer.setClearColor(0.08f, 0.04f, 0.08f, 1.0f);
+    glFrontFace(GL_CCW); // Las caras frontales son las que tienen vértices en sentido antihorario
+    glCullFace(GL_BACK); // Culling de caras traseras
+
+    // Enviar matrices al shader
+    m_shader.use();
+    m_shader.setMat4("model", model);
+    m_shader.setMat4("view", view);
+    m_shader.setMat4("projection", projection);
+
     Scene::render(renderer);
 }
