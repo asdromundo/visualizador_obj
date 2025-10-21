@@ -1,0 +1,100 @@
+# Git ignore para proyecto C++ con CMake y OpenGL
+
+# ----- Build artefacts -----
+# CMake build directory
+build/
+
+# Object files, libraries and executables
+*.o
+*.obj
+*.lo
+*.la
+*.al
+*.dll
+*.dylib
+*.so
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# CMake generated files
+/CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+install_manifest.txt
+compile_commands.json
+
+# Qt/MOC generated files
+moc_*.cpp
+qrc_*.cpp
+ui_*.h
+
+# ----- Editor & OS files -----
+# macOS
+.DS_Store
+
+# Windows thumbnail cache
+Thumbs.db
+
+# Vim swap files
+.*.swp
+
+# Emacs
+*~
+
+# VSCode
+.vscode/
+
+# JetBrains (CLion, IntelliJ)
+.idea/
+
+# ----- Dependency / package managers -----
+# If using vcpkg, conan, or similar
+vcpkg_installed/
+conan/
+conanbuildinfo.txt
+
+# ----- Logs and temporary files -----
+*.log
+*.tmp
+*.temp
+
+# ----- IDE breakpoints / run configs -----
+*.user
+*.user.*
+
+# ----- OpenGL / assets -----
+# Compiled shaders or cache files
+*.spv
+*.cache
+
+# Textures / assets caches (if generated)
+*.ktx
+*.dds
+
+# Scene or model binary caches
+*.meshbin
+
+# ----- Profiling / debug -----
+*.prof
+*.trace
+
+# ----- Build system specific (optional) -----
+# Ninja
+build.ninja
+
+# makefile dependent outputs
+*.gch
+
+# ----- Keep important project files tracked (examples) -----
+# Uncomment to ignore example binaries or heavy test outputs
+# /bin/
+# /lib/
+
+# End of .gitignore
+
