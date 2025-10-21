@@ -70,13 +70,9 @@ MainScene::MainScene() : Scene(&m_shader)
 }
 
 // Matrices para vista caballera
-glm::mat4 model = glm::rotate(glm::mat4(1.0f), glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)); // rotar -90 en X para que Z sea up
-glm::mat4 view = glm::lookAt(
-    glm::vec3(2.0f, 2.0f, 2.0f), // posición de la cámara
-    glm::vec3(0.0f, 0.0f, 0.0f), // mira al origen
-    glm::vec3(0.0f, 0.0f, -1.0f) // up es Y
-);
-glm::mat4 projection = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, -5.0f, 5.0f); // ortogonal
+// glm::mat4 model = glm::rotate(glm::mat4(1.0f), glm::radians(-90.0f), glm::vec3(1.0f, 0.0f, 0.0f)); // rotar -90 en X para que Z sea up
+glm::mat4 model = glm::mat4(1.0f);                                          // identidad
+glm::mat4 projection = glm::ortho(-1.0f, 1.0f, -1.0f, 1.0f, -50.0f, 50.0f); // ortogonal
 
 void MainScene::render(Renderer &renderer)
 {
@@ -85,6 +81,15 @@ void MainScene::render(Renderer &renderer)
     glFrontFace(GL_CCW); // Las caras frontales son las que tienen vértices en sentido antihorario
     glCullFace(GL_BACK); // Culling de caras traseras
 
+    glm::vec3 viewDir = glm::normalize(-m_cameraPos);
+    glm::vec3 up = glm::vec3(glm::rotate(glm::mat4(1.0f), m_roll, viewDir) * glm::vec4(0.0f, 1.0f, 0.0f, 0.0f));
+
+    glm::mat4 view = glm::lookAt(
+        m_cameraPos,                 // posición de la cámara
+        glm::vec3(0.0f, 0.0f, 0.0f), // mira al origen
+        up                           // up rotado por roll
+    );
+
     // Enviar matrices al shader
     m_shader.use();
     m_shader.setMat4("model", model);
@@ -92,4 +97,40 @@ void MainScene::render(Renderer &renderer)
     m_shader.setMat4("projection", projection);
 
     Scene::render(renderer);
+}
+
+void MainScene::update(float deltaTime, GLFWwindow *window)
+{
+    float speed = 1.0f * deltaTime; // velocidad de rotación
+    if (glfwGetKey(window, GLFW_KEY_X) == GLFW_PRESS)
+    {
+        if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS)
+            m_yaw -= speed;
+        else
+            m_yaw += speed;
+    }
+    if (glfwGetKey(window, GLFW_KEY_Z) == GLFW_PRESS)
+    {
+        if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS)
+            m_pitch -= speed;
+        else
+            m_pitch += speed;
+    }
+    if (glfwGetKey(window, GLFW_KEY_Y) == GLFW_PRESS)
+    {
+        if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_RIGHT_SHIFT) == GLFW_PRESS)
+            m_roll -= speed;
+        else
+            m_roll += speed;
+    }
+    // Limitar pitch para evitar gimbal lock
+    if (m_pitch > glm::radians(89.0f))
+        m_pitch = glm::radians(89.0f);
+    if (m_pitch < glm::radians(-89.0f))
+        m_pitch = glm::radians(-89.0f);
+
+    // Calcular posición de la cámara en coordenadas esféricas
+    m_cameraPos.x = m_radius * cos(m_pitch) * sin(m_yaw);
+    m_cameraPos.y = m_radius * sin(m_pitch);
+    m_cameraPos.z = m_radius * cos(m_pitch) * cos(m_yaw);
 }

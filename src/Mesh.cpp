@@ -202,32 +202,32 @@ bool Mesh::setupFromOBJ(const std::string &path)
     std::vector<float> colors;
     if (!posFlat.empty())
     {
-        float minz = posFlat[2];
-        float maxz = posFlat[2];
+        float miny = posFlat[1];
+        float maxy = posFlat[1];
         for (size_t i = 5; i < posFlat.size(); i += 3)
         {
-            float z = posFlat[i];
-            if (z < minz)
-                minz = z;
-            if (z > maxz)
-                maxz = z;
+            float y = posFlat[i + 1];
+            if (y < miny)
+                miny = y;
+            if (y > maxy)
+                maxy = y;
         }
-        float mid = (minz + maxz) / 2.0f;
+        float mid = (miny + maxy) / 2.0f;
         colors.resize(posFlat.size());
         for (size_t i = 0; i < posFlat.size(); i += 3)
         {
-            float z = posFlat[i + 2];
+            float y = posFlat[i + 1];
             float r = 0, g = 0, b = 0;
-            if (z <= mid)
+            if (y <= mid)
             {
-                float t = (z - minz) / (mid - minz + 1e-9f);
+                float t = (y - miny) / (mid - miny + 1e-9f);
                 r = t;
                 g = t;
                 b = 1.0f - t;
             }
             else
             {
-                float t = (z - mid) / (maxz - mid + 1e-9f);
+                float t = (y - mid) / (maxy - mid + 1e-9f);
                 r = 1.0f;
                 g = 1.0f - t;
                 b = 0.0f;

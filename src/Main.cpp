@@ -20,7 +20,7 @@ int main()
         return 1;
     }
 
-    Scene *scene = new MainScene();
+    MainScene *scene = new MainScene();
 
     // Buscar archivos .obj en ./models
     std::vector<std::string> models;
@@ -39,7 +39,7 @@ int main()
     // Simple key handling via polling inside the loop
     int currentModel = 0;
     GLenum drawModes[] = {GL_POINTS, GL_LINES, GL_LINE_STRIP, GL_TRIANGLES, GL_TRIANGLE_STRIP, GL_LINE_LOOP};
-    int drawModeIndex = 1; // start with points
+    int drawModeIndex = 0; // start with points
 
     // Render loop
     while (window.isOpen())
@@ -56,7 +56,7 @@ int main()
             {
                 drawModeIndex = k - GLFW_KEY_1;
                 // set draw mode for all meshes, except the first (axes)
-                for (int i = 1; i < scene->meshes.size(); ++i)
+                for (size_t i = 1; i < scene->meshes.size(); ++i)
                 {
                     scene->meshes[i]->setDrawMode(drawModes[drawModeIndex]);
                 }
@@ -90,6 +90,7 @@ int main()
                 }
             }
         }
+        scene->update(0.016f, window.native());
         scene->render(renderer);
 
         window.swapBuffers();
